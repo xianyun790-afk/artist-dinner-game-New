@@ -83,7 +83,7 @@ export function useSpeech() {
   }, [available]);
   useEffect(() => () => { release(); synthesisCache.current.clear(); void context.current?.close(); context.current = null; }, [release]);
   const voiceFor = useCallback((a: Artist) => a.serviceVoice ?? (catalog ? defaultServiceVoice(a.id, catalog, language) : undefined), [catalog]);
-  const startStream = useCallback((a: Artist, signal?: AbortSignal, onCaption?: (text: string) => void, options?: { recording?: AudioBuffer; recordingUrl?: string | ((sentence: string) => string | undefined); expression?: ArtistExpression; submittedAt?: number; inputTiming?: VoiceInputTiming; timingScope?: 'turn' | 'group-followup'; language?: Language }) => {
+  const startStream = useCallback((a: Artist, signal?: AbortSignal, onCaption?: (text: string) => void, options?: { recording?: AudioBuffer; recordingUrl?: string | ((sentence: string) => string | undefined); expression?: ArtistExpression; submittedAt?: number; inputTiming?: VoiceInputTiming; timingScope?: 'turn' | 'group-followup'; language?: Language; deviceFallback?: boolean }) => {
     stop(); setError(''); setFirstAudioMs(null); setTiming({}); unlock(); const turn = seq.current;
     const clock = createVoiceTiming(options?.submittedAt ?? performance.now(), options?.inputTiming);
     const expression = options?.expression ?? 'calm';
@@ -184,13 +184,13 @@ export function useSpeech() {
             }
             if (!active()) return null;
             const clip = await synthesizeOnMac(a.id, text, rate, signalForTurn, spokenLanguage);
-            if (clip.engine !== 'qwen') return await decode(clip.audio, 'Mac 离线音色');
+            if (clip.engine !== 'qwen') return options?.deviceFallback === false ? null : await decode(clip.audio, 'Mac 离线音色');
             const prepared = await decode(clip.audio.slice(0), '本机角色音色');
             if (active()) await storeRecording(offlinePath, clip.audio);
             return prepared;
           } catch { /* The browser voice remains available if the local engine is unavailable. */ }
         }
-        if (active()) setError(t("角色音色暂不可用，本次尝试设备语音。", "Trying a device voice for this reply."));
+        if (active() && options?.deviceFallback !== false) setError(t("角色音色暂不可用，本次尝试设备语音。", "Trying a device voice for this reply."));
         serviceFailed = true;
         return null;
       },
@@ -218,7 +218,13 @@ export function useSpeech() {
             catch { playbackFailed = true; showCaption(); node.disconnect(); source.current = null; finished(); }
             return;
           }
-          if (!available) { playbackFailed = true; showCaption(); setError(t("这段声音暂时不可用，可继续看字幕。", "Audio is unavailable. You can still read the reply.")); finished(); return; }
+          if (!available || options?.deviceFallback === false) {
+            playbackFailed = true;
+            showCaption();
+            setError(t('这句没有角色语音，可以看字幕。', 'This reply is available as text.'));
+            finished();
+            return;
+          }
           const u = new SpeechSynthesisUtterance(text); u.lang = english ? 'en-US' : 'zh-CN'; u.rate = rate; u.pitch = pitch;
           const localVoices = window.speechSynthesis.getVoices();
           const selected = selectDeviceVoice(localVoices.length ? localVoices : voices, a.id, a.voiceURI, spokenLanguage);

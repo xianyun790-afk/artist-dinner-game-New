@@ -1,7 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { BookOpen, Check, MessagesSquare, Plus, Square, X } from 'lucide-react';
 import { artists } from '@/lib/artists';
-import { cafeReflection, monetGardenReflection, okeeffeStudioReply, okeeffeWorldLine, recordedDialogue } from '@/lib/standingDialogue';
+import { cafeReflection, monetGardenReflection, monetStudioReply, okeeffeStudioReply, okeeffeWorldLine, recordedDialogue } from '@/lib/standingDialogue';
 import { duoMembers, duoScript, parseDuoRequest, playDuoConversation } from '@/lib/duoConversation';
 import { findMentionedPainting } from '@/lib/paintings';
 import { paintingNarration } from '@/lib/paintingNarration';
@@ -28,9 +28,9 @@ import { Modal } from '@/components/ui/Modal';
 import type { ArtistReply } from '@/components/ArtistBubble';
 import { CafeVisit } from './cafe/CafeVisit';
 import type { CafeLighting } from './cafe/CafeApp';
+import { MonetVisit } from './monet/MonetVisit';
 
 const englishAside = { ...scripts.rest, recordingUrl: scripts.rest.audio };
-const MonetGarden = lazy(() => import('./monet/MonetGarden').then(module => ({ default: module.MonetGarden })));
 const guestTags: Record<string, string> = { vincent: 'Colour and brushwork', dali: 'Dreams and the unexpected', monet: 'Light and reflections', georgia: 'Colour and form' };
 const okeeffeWorldUrl = import.meta.env.VITE_OKEEFFE_WORLD_URL?.trim()
   || (['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname)
@@ -237,6 +237,16 @@ export default function StandingDuoApp() {
     if (duo) { startDuo(duo.topic, duo.named); return; }
     const namedInEnglish = englishAddress(text);
     const namedRecipient = namedInEnglish?.id ?? directlyAddressedArtists(text, artists)[0]?.id;
+    const lilyCue = (!namedRecipient || namedRecipient === 'monet') && mentionsMonetLilies(text);
+    if (lilyCue && !guestIds.includes('monet')) {
+      stop();
+      setReply(null);
+      setRoomNotice(t(
+        '说「请莫奈过来」，再说「睡莲」进入池塘。',
+        'Say “Please invite Monet,” then “Water Lilies” to visit the pond.',
+      ));
+      return;
+    }
     const missingGuest = namedRecipient && !presentGuestIds.includes(namedRecipient) ? artists.find(artist => artist.id === namedRecipient) : undefined;
     if (missingGuest) {
       stop();
@@ -255,11 +265,14 @@ export default function StandingDuoApp() {
         return;
       }
     }
-    const lilyCue = (!namedRecipient || namedRecipient === 'monet') && mentionsMonetLilies(text);
     const gardenRequest = (namedRecipient ?? selectedId ?? previousSpeaker.current) === 'monet' && requestsMonetGarden(text);
-    if (presentGuestIds.includes('monet') && (lilyCue || gardenRequest)) {
+    if (lilyCue || gardenRequest) {
       stop();
       setReply(null);
+      if (!presentGuestIds.includes('monet')) {
+        setRoomNotice(t('莫奈还没载入。请点「重试载入」。', 'Monet hasn’t loaded yet. Select “Retry loading”.'));
+        return;
+      }
       previousSpeaker.current = 'monet';
       setGardenOpen(true);
       return;
@@ -306,9 +319,9 @@ export default function StandingDuoApp() {
       }
     };
     if (visitArtist) {
+      setOkeeffeWorldOpen(true);
       const invitation = okeeffeWorldLine(locale);
       if (!invitation) {
-        setOkeeffeWorldOpen(true);
         finished();
         return;
       }
@@ -317,9 +330,7 @@ export default function StandingDuoApp() {
       const voice = speech.startStream(artist, controller.signal, undefined, { language: locale, recordingUrl: invitation.audio });
       voice.push(invitation.text);
       voice.end();
-      void voice.done.then(() => {
-        if (request.current === controller && !controller.signal.aborted) setOkeeffeWorldOpen(true);
-      }).finally(finished);
+      void voice.done.finally(finished);
       return;
     }
     if (work) {
@@ -350,13 +361,15 @@ export default function StandingDuoApp() {
       monet: "Which part caught your eye? I'd like to look at it with you.",
       georgia: "I like to start with something I can see. What have you been looking at lately?",
     };
-    const studioReply = artist.id === 'georgia' ? okeeffeStudioReply(text, locale) : undefined;
+    const studioReply = artist.id === 'georgia' ? okeeffeStudioReply(text, locale)
+      : artist.id === 'monet' ? monetStudioReply(text, locale) : undefined;
     const fallback = studioReply ?? (english ? offlineLines[artist.id] ?? "I'm listening. Go on."
       : roomReply(artist, text) ?? (artist.id === 'georgia' ? artist.observation : everydayFallback(artist, text)));
     const expression = deriveArtistExpression(undefined, text);
     const preset = recordedDialogue(artist.id, text);
     const voice = speech.startStream(artist, controller.signal, undefined, {
       expression, submittedAt: performance.now(), recordingUrl: preset?.audio, language: locale,
+      deviceFallback: artist.id !== 'monet',
     });
     let partial = '';
     const onSentence = (sentence: string) => {
@@ -491,8 +504,11 @@ export default function StandingDuoApp() {
       />
     </main>
     {cafeOpen && <CafeVisit onLeave={leaveCafe} />}
-    {okeeffeWorldOpen && <OkeeffeWorld src={okeeffeWorldUrl} onLeave={() => setOkeeffeWorldOpen(false)} />}
-    {gardenOpen && <Suspense fallback={null}><MonetGarden onLeave={leaveGarden} /></Suspense>}
+    {okeeffeWorldOpen && <OkeeffeWorld src={okeeffeWorldUrl} onLeave={() => {
+      stop();
+      setOkeeffeWorldOpen(false);
+    }} />}
+    {gardenOpen && <MonetVisit onLeave={leaveGarden} />}
     {memoryPanel && <Modal title={t('回忆记录', 'Memories')} onClose={closeMemories} wide>
       <PaintingMemories memories={loadSave().save.paintingMemories ?? []} artists={artists} onReplay={work => {
         closeMemories();

@@ -10,6 +10,7 @@ const mediaRoot = `${import.meta.env.BASE_URL}media/`;
 const titleLead = 0.75;
 const params = new URLSearchParams(window.location.search);
 const embedded = window.parent !== window && params.get('embedded') === '1';
+const chinese = params.get('lang') === 'zh';
 
 function getFraming(): Framing {
   if (window.matchMedia('(max-aspect-ratio: 19/25)').matches) return 'portrait';
@@ -41,10 +42,9 @@ export function ValleyFilm() {
   const resumeAfterResize = useRef<{ time: number; phase: Phase } | null>(null);
   const [framing, setFraming] = useState(getFraming);
   const [phase, setPhase] = useState<Phase>('loading');
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(embedded);
   const [titleVisible, setTitleVisible] = useState(false);
   const [entered, setEntered] = useState(isTrailRoute);
-  const [trailStarted, setTrailStarted] = useState(false);
 
   const setSoundMuted = useCallback((silent: boolean) => {
     if (movie.current) movie.current.muted = silent;
@@ -146,12 +146,13 @@ export function ValleyFilm() {
   const SoundIcon = muted ? VolumeX : Volume2;
 
   return (
-    <main className="theater" aria-label={entered ? 'Cloudridge Trail' : 'The Blue Valley arrival'} ref={theater} tabIndex={-1}>
+    <main className="theater" aria-label={entered ? (chinese ? '云岭步道' : 'Cloudridge Trail')
+      : (chinese ? '欧姬芙的世界' : 'O’Keeffe’s World')} ref={theater} tabIndex={-1}>
       <video
         ref={movie}
         autoPlay={!entered && phase === 'loading' && !resumeAfterResize.current}
         aria-hidden={entered || undefined}
-        aria-label="A giant bone descends into a blue mountain valley"
+        aria-label={chinese ? '一块巨大的骨头落进蓝色山谷' : 'A giant bone descends into a blue mountain valley'}
         playsInline
         muted={muted}
         preload={entered ? 'none' : 'auto'}
@@ -160,7 +161,6 @@ export function ValleyFilm() {
         onLoadedMetadata={(event) => restorePosition(event.currentTarget)}
         onPlaying={() => {
           if (!resumeAfterResize.current) setPhase('playing');
-          setTrailStarted(true);
         }}
         onTimeUpdate={(event) => {
           if (resumeAfterResize.current) return;
@@ -178,34 +178,44 @@ export function ValleyFilm() {
       />
 
       {!entered && titleVisible && (
-        <h1 className="arrival-title"><span>Enter</span>{' '}<span>O’Keeffe’s World</span></h1>
+        <h1 className="arrival-title"><span>{chinese ? '走进' : 'Enter'}</span>{' '}<span>{chinese ? '欧姬芙的世界' : 'O’Keeffe’s World'}</span></h1>
       )}
 
       {!entered && phase === 'ended' && (
         <button className="film-button entry-button" type="button" onClick={enterValley}>
-          Enter
+          {chinese ? '进入步道' : 'Enter the trail'}
           <ArrowRight size={17} strokeWidth={1.6} aria-hidden="true" />
         </button>
       )}
 
       {mediaError && (
         <div className="start-control">
-          <p role="alert">The film couldn’t be loaded.</p>
-          <button className="film-button start-button" type="button" onClick={() => void play(true)}>
-            Try again
-          </button>
+          <p role="alert">{chinese ? '影片未能载入。' : 'The film couldn’t load.'}</p>
+          <div className="film-recovery">
+            <button className="film-button start-button" type="button" onClick={() => void play(true)}>
+              {chinese ? '重试影片' : 'Retry film'}
+            </button>
+            <button className="film-button start-button" type="button" onClick={enterValley}>
+              {chinese ? '进入步道' : 'Enter the trail'}
+            </button>
+          </div>
         </div>
       )}
 
-      {!entered && (
-        <button className="film-button sound-button" type="button" onClick={toggleSound} aria-pressed={!muted} aria-label="Sound">
+      {!entered && !mediaError && phase !== 'ended' && (
+        <button className="film-button skip-film" type="button" onClick={enterValley}>
+          {chinese ? '跳过影片' : 'Skip film'}
+        </button>
+      )}
+
+      {!entered && !mediaError && (
+        <button className="film-button sound-button" type="button" onClick={toggleSound} aria-pressed={!muted} aria-label={chinese ? '影片声音' : 'Film sound'}>
           <SoundIcon size={19} strokeWidth={1.65} aria-hidden="true" />
         </button>
       )}
 
-      {!entered && phase === 'ended' && <span className="sr-only" role="status">Film ended</span>}
-      {(entered || trailStarted) && <TrailScene active={entered} />}
-      {!embedded && <ConversationReturn chinese={params.get('lang') === 'zh'} />}
+      <TrailScene active={entered} />
+      {!embedded && <ConversationReturn chinese={chinese} />}
     </main>
   );
 }

@@ -97,6 +97,7 @@ body {
 }
 
 .sound-button,
+.skip-film,
 .start-control {
   position: absolute;
   z-index: 2;
@@ -140,14 +141,27 @@ body {
   background: #1028464d;
 }
 
+.skip-film {
+  right: calc(max(var(--side-inset), env(safe-area-inset-right)) + 52px);
+  padding-inline: 14px;
+  font-size: 13px;
+}
+
 .start-control {
   display: grid;
   justify-items: center;
   gap: 10px;
   left: 50%;
   width: max-content;
-  max-width: calc(100% - 145px);
+  max-width: calc(100% - 32px);
   transform: translateX(-50%);
+}
+
+.film-recovery {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .start-control p {

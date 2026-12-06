@@ -28,6 +28,20 @@ export function monetGardenReflection(lang: Language) {
   return clips['water-lilies']?.[0];
 }
 
+export function monetStudioReply(text: string, lang: Language) {
+  if (/画室|工作室|\b(?:studio|easel)\b/iu.test(text)) {
+    return lang === 'en' ? 'At Giverny, the garden was often my studio. Outdoors, the light could change before I had finished mixing a color.'
+      : '在吉维尼，花园常常就是我的画室。颜料还没调好，眼前的光就已经变了。';
+  }
+  if (/池塘|反复|重复|\b(?:pond|paint(?:ed|ing)? again|same subject|over and over)\b/iu.test(text)) {
+    return lang === 'en' ? 'I kept returning to the pond because the water changed with the light. The same patch of water could give me a different painting before the morning was over.'
+      : '我总回到池塘，因为水色跟着天光变。同一小片水，一个早晨就能画出不同的样子。';
+  }
+  if (/\b(?:sunset|reflections?|light|color|colour)\b/iu.test(text) && lang === 'en') {
+    return 'Look at the edge of a shadow. What appears gray at first can turn blue once the sun moves.';
+  }
+}
+
 export function okeeffeWorldLine(lang: Language) {
   return recordedDialogue('georgia', lang === 'en' ? 'shall we take a walk' : '要不要出去走走', lang);
 }
