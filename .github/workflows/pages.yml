@@ -17,8 +17,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      TRAIL_RELEASE: cloudridge-web-v1.1.0
-      TRAIL_SHA256: de1c49926fdd9fcacdf7e9e7a863cd9ee898051432a4b6eebbfc6c37f813b3d5
+      TRAIL_RELEASE: cloudridge-web-v1.2.0
+      TRAIL_SHA256: 6831747db642e600820286242866f9a32e61cdd4f017d6f81a086cc6aa691cfa
       # Unity uses the document directory to locate the player's saves.
       TRAIL_ENTRY: cloudridge-web-v1.0.0
     environment:
