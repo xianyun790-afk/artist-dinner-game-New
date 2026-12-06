@@ -1,0 +1,164 @@
+.monet-garden-page, .monet-garden {
+  background: #1d313b;
+}
+.monet-garden-page body { margin: 0; }
+.monet-garden {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+.monet-pond {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  color: #fff9ec;
+  background: #1d313b;
+  font: 14px/1.4 Inter, "PingFang SC", system-ui, sans-serif;
+  --pond-edge: clamp(18px, 3.2vw, 58px);
+  --pond-top: env(safe-area-inset-top, 0px);
+  --pond-bottom: env(safe-area-inset-bottom, 0px);
+}
+.monet-pond *, .monet-pond { box-sizing: border-box; }
+.monet-pond-poster, .monet-pond-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.monet-pond-poster { object-fit: cover; }
+.monet-pond-canvas {
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  cursor: crosshair;
+  transition: opacity .5s ease-out;
+}
+.monet-pond[data-phase="ready"] .monet-pond-canvas {
+  opacity: 1;
+  pointer-events: auto;
+}
+.monet-pond :focus-visible { outline: 2px solid #fff3c2; outline-offset: 5px; }
+.monet-pond canvas:focus-visible { outline-offset: -6px; }
+.monet-pond-header, .monet-pond-footer {
+  position: absolute;
+  inset-inline: 0;
+  padding-inline: var(--pond-edge);
+  pointer-events: none;
+}
+.monet-pond-header {
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: max(12px, calc(8px + var(--pond-top))) 24px;
+  background: linear-gradient(#14232b94, transparent);
+}
+.monet-pond-clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: clamp(168px, 23vw, 258px);
+  padding: 2px 12px 2px 4px;
+  border: 1px solid #fcf3d545;
+  border-radius: 28px;
+  background: #17272de0;
+  pointer-events: auto;
+}
+.monet-pond-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.monet-pond-play:hover { background: #fff9ec20; }
+.monet-pond-clock-track { flex: 1; min-width: 0; padding-top: 5px; }
+.monet-pond-clock-readout {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1;
+}
+.monet-pond-clock-readout time { color: #f3dbb2; font-variant-numeric: tabular-nums; }
+.monet-pond-clock input {
+  display: block;
+  width: 100%;
+  height: 27px;
+  margin: 0;
+  accent-color: #f4dcaa;
+  color-scheme: dark;
+  cursor: pointer;
+}
+.monet-pond-clock input:focus-visible { outline-offset: 0; border-radius: 14px; }
+.monet-pond-footer {
+  bottom: 0;
+  min-height: 31%;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  padding-block: 46px max(clamp(20px, 4.6vh, 52px), calc(12px + var(--pond-bottom)));
+  background: linear-gradient(0deg, #13252ae6, #13252a90 40%, transparent);
+}
+.monet-pond-copy { text-shadow: 0 2px 16px #12262d90; }
+.monet-pond-copy p { margin: 0; color: #fcf1dedc; font-size: 13px; }
+.monet-pond :is(.monet-pond-return, .monet-pond-move) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  pointer-events: auto;
+  color: #fff9ec;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.monet-pond-return {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-shadow: 0 1px 12px #102f2c;
+}
+.monet-pond-return:hover { text-decoration: underline; text-underline-offset: 5px; }
+.monet-pond-move {
+  padding: 0 14px 0 16px;
+  border: 1px solid #f4f3d068;
+  border-radius: 24px;
+  background: #263d3dce;
+}
+.monet-pond-move:hover { background: #314b4b; }
+
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 640px) {
+  .monet-pond {
+    position: fixed;
+    top: 0;
+    left: 100dvw;
+    width: 100dvh;
+    height: 100dvw;
+    rotate: 90deg;
+    transform-origin: top left;
+    --pond-top: env(safe-area-inset-right, 0px);
+    --pond-bottom: env(safe-area-inset-left, 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monet-pond-canvas { transition: none; }
+}

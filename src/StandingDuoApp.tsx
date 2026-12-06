@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { BookOpen, Check, MessagesSquare, Plus, Square, X } from 'lucide-react';
 import { artists } from '@/lib/artists';
-import { cafeReflection, okeeffeStudioReply, okeeffeWorldLine, recordedDialogue } from '@/lib/standingDialogue';
+import { cafeReflection, monetGardenReflection, okeeffeStudioReply, okeeffeWorldLine, recordedDialogue } from '@/lib/standingDialogue';
 import { duoMembers, duoScript, parseDuoRequest, playDuoConversation } from '@/lib/duoConversation';
 import { findMentionedPainting } from '@/lib/paintings';
 import { paintingNarration } from '@/lib/paintingNarration';
@@ -15,7 +15,7 @@ import { displayName, english, englishAddress, language, setStandingLanguage, st
 import { deriveArtistExpression } from '@/lib/artistExpression';
 import { useDialogue } from '@/lib/useDialogue';
 import { directlyAddressedArtists, responderFor, roomReply, everydayFallback } from '@/lib/room';
-import { mentionsOkeeffeWorld, requestsLifeVisit, requestsMonetArrival } from '@/lib/conversationIntent';
+import { mentionsMonetLilies, mentionsOkeeffeWorld, requestsLifeVisit, requestsMonetArrival, requestsMonetGarden } from '@/lib/conversationIntent';
 import { useSpeech } from '@/lib/useSpeech';
 import type { DialogueLine } from '@/lib/dialogueService';
 import type { Artist } from '@/lib/types';
@@ -30,6 +30,7 @@ import { CafeVisit } from './cafe/CafeVisit';
 import type { CafeLighting } from './cafe/CafeApp';
 
 const englishAside = { ...scripts.rest, recordingUrl: scripts.rest.audio };
+const MonetGarden = lazy(() => import('./monet/MonetGarden').then(module => ({ default: module.MonetGarden })));
 const guestTags: Record<string, string> = { vincent: 'Colour and brushwork', dali: 'Dreams and the unexpected', monet: 'Light and reflections', georgia: 'Colour and form' };
 const okeeffeWorldUrl = import.meta.env.VITE_OKEEFFE_WORLD_URL?.trim()
   || (['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname)
@@ -69,7 +70,8 @@ export default function StandingDuoApp() {
   const closeMemories = useCallback(() => setMemoryPanel(false), []);
   const [cafeOpen, setCafeOpen] = useState(false);
   const [okeeffeWorldOpen, setOkeeffeWorldOpen] = useState(false);
-  const visitingWorld = cafeOpen || okeeffeWorldOpen;
+  const [gardenOpen, setGardenOpen] = useState(false);
+  const visitingWorld = cafeOpen || okeeffeWorldOpen || gardenOpen;
   const [talkingPair, setTalkingPair] = useState<readonly string[] | null>(null);
   const [roomNotice, setRoomNotice] = useState('');
   const exchangeIndex = useRef(0);
@@ -253,6 +255,15 @@ export default function StandingDuoApp() {
         return;
       }
     }
+    const lilyCue = (!namedRecipient || namedRecipient === 'monet') && mentionsMonetLilies(text);
+    const gardenRequest = (namedRecipient ?? selectedId ?? previousSpeaker.current) === 'monet' && requestsMonetGarden(text);
+    if (presentGuestIds.includes('monet') && (lilyCue || gardenRequest)) {
+      stop();
+      setReply(null);
+      previousSpeaker.current = 'monet';
+      setGardenOpen(true);
+      return;
+    }
     // Only a direct request triggers the gesture. Talking about a squatting
     // figure in a painting or asking someone not to squat stays a conversation.
     const address = english ? namedInEnglish : null;
@@ -368,10 +379,8 @@ export default function StandingDuoApp() {
     }).finally(finished);
   };
 
-  const leaveCafe = (lighting: CafeLighting) => {
-    setCafeOpen(false);
-    const artist = presentGuests.find(guest => guest.id === 'vincent');
-    const reflection = cafeReflection(lighting, locale);
+  const speakAfterVisit = (artistId: string, reflection?: { text: string; audio?: string }) => {
+    const artist = presentGuests.find(guest => guest.id === artistId);
     if (!artist || !reflection) return;
     const { text: line, audio } = reflection;
     stop();
@@ -394,6 +403,16 @@ export default function StandingDuoApp() {
       request.current = null;
       setPending(false);
     });
+  };
+
+  const leaveCafe = (lighting: CafeLighting) => {
+    setCafeOpen(false);
+    speakAfterVisit('vincent', cafeReflection(lighting, locale));
+  };
+
+  const leaveGarden = (touchedWater: boolean) => {
+    setGardenOpen(false);
+    if (touchedWater) speakAfterVisit('monet', monetGardenReflection(locale));
   };
 
   const select = (id: string) => {
@@ -473,6 +492,7 @@ export default function StandingDuoApp() {
     </main>
     {cafeOpen && <CafeVisit onLeave={leaveCafe} />}
     {okeeffeWorldOpen && <OkeeffeWorld src={okeeffeWorldUrl} onLeave={() => setOkeeffeWorldOpen(false)} />}
+    {gardenOpen && <Suspense fallback={null}><MonetGarden onLeave={leaveGarden} /></Suspense>}
     {memoryPanel && <Modal title={t('回忆记录', 'Memories')} onClose={closeMemories} wide>
       <PaintingMemories memories={loadSave().save.paintingMemories ?? []} artists={artists} onReplay={work => {
         closeMemories();

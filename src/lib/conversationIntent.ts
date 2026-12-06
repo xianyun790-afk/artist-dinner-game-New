@@ -46,6 +46,28 @@ export function mentionsOkeeffeWorld(text: string): boolean {
   return /创作|世界|\b(?:world|creat(?:e|es|ed|ing|ion|ions|ive|ivity))\b/iu.test(clean);
 }
 
+export function mentionsMonetLilies(text: string): boolean {
+  return clauses(unquotedConversationText(text)).some(part =>
+    /睡\s*莲|\bwater[\s-]+lilies\b/iu.test(part)
+    && !/(?:不想|不愿|不要|不用|先别|别)(?:再|继续)?(?:去|看|聊|谈|进|打开|展示)|\b(?:don['’]t|do not|no need to)\b/iu.test(part)
+    && !/原画|画作|这幅画|\b(?:painting|artwork)\b/iu.test(part),
+  );
+}
+
+export function requestsMonetGarden(text: string): boolean {
+  const clean = unquotedConversationText(text).trim().replace(
+    /^(?:(?:克洛德[·・ ]?)?莫奈|(?:Claude\s+)?Monet\b)[，,：:\s]*/iu, '',
+  );
+  const chineseAction = visitInChinese.exec(clean);
+  if (chineseAction) {
+    return /^(?:(?:你|您)的(?:吉维尼)?(?:花园|睡莲池)|吉维尼(?:的)?(?:花园|睡莲池))(?:里|边|看看|走走|逛逛|吗|吧|呀|好不好|[。！？,!?\s])*$/u
+      .test(clean.slice(chineseAction[0].length));
+  }
+  const englishAction = visitInEnglish.exec(clean);
+  return !!englishAction && /^(?:your (?:garden|(?:water[- ]?)?lily pond)(?: at giverny)?|(?:the )?(?:garden|(?:water[- ]?)?lily pond) (?:at|in) giverny)(?:[, .!?]|\s)*$/i
+    .test(clean.slice(englishAction[0].length));
+}
+
 export function requestsQuiet(text: string): boolean {
   return unquotedConversationText(text).split(/[。！？!?\n]/u).some(sentence => clauses(sentence).some((part,index,parts) => {
     // Also recognise a plainly reported line without typographic quotes:

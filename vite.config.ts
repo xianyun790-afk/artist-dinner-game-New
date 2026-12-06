@@ -29,6 +29,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         cafe: fileURLToPath(new URL('./cafe.html', import.meta.url)),
+        monet: fileURLToPath(new URL('./monet.html', import.meta.url)),
       },
     },
   },

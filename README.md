@@ -23,6 +23,10 @@
 
 本地开发默认使用 `http://127.0.0.1:4189/`。GitHub Pages 将 `worlds/okeeffe` 的入场页和版本化的 Unity WebGL 构建一起发布到 `/okeeffe/`。Unity 按入口目录读取背包存档，因此 Pages 工作流固定 `TRAIL_ENTRY`，用 `TRAIL_RELEASE` 更新资源。Unity 项目通过 `TrailWebBuild.BuildForPages` 输出 `Builds/AfterglowWeb`。更新 Unity 时，把该目录下的 `index.html` 与 `Build/` 打包为新版本的 GitHub Release 附件，并更新 `TRAIL_RELEASE` 和 SHA-256。独立部署时可用 `VITE_OKEEFFE_WORLD_URL` 指定入场页。
 
+## 吉维尼的睡莲池
+
+邀请莫奈后，在对话里输入或说出「睡莲」或 “Water Lilies” 即可进入池塘。说「看睡莲原画」可以查看画作。在池边可以拖动 360° 环顾、轻点水面和换一个观看位置。场景从早晨开始，约 96 秒走完一天。拖动右上角的时间轴可暂停并选择时刻，再按播放键继续。拨动水面后返回，莫奈会聊起那棵老树的倒影。也可以直接打开 `/monet.html`。模型和素材来源见 [吉维尼睡莲池](public/artworks/SOURCES.md#吉维尼睡莲池)。
+
 ## 画作来源
 
 梵高、莫奈和欧姬芙的作品出处见 [来源记录](public/artworks/SOURCES.md) 与 [欧姬芙来源记录](public/artworks/GEORGIA-SOURCE.md)。《记忆的永恒》图片从 [MoMA 馆藏](https://www.moma.org/collection/works/79018) 加载。角色与对白为艺术家人设演绎。

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {artists} from '../src/lib/artists.ts';
 import {responderFor,roomReply} from '../src/lib/room.ts';
-import {mentionsOkeeffeWorld,requestsLifeVisit,requestsMonetArrival} from '../src/lib/conversationIntent.ts';
+import {mentionsMonetLilies,mentionsOkeeffeWorld,requestsLifeVisit,requestsMonetArrival,requestsMonetGarden} from '../src/lib/conversationIntent.ts';
 const guests=artists.slice(0,4);
 
 test('Monet only enters on a direct call in Chinese or English', () => {
@@ -11,6 +11,22 @@ test('Monet only enters on a direct call in Chinese or English', () => {
   }
   for (const text of ['看看莫奈的睡莲', '我不想请莫奈过来', '梵高说：“请莫奈过来”', "Don’t invite Monet", "Tell me about Monet's paintings"]) {
     assert.equal(requestsMonetArrival(text), false, text);
+  }
+});
+test('a direct invitation to visit Monet’s garden is distinct from discussing Water Lilies', () => {
+  for (const cue of ['莫奈，带我去你的花园看看。', '莫奈带我去你的睡莲池吧', '我想参观吉维尼的花园', 'Monet, take me to your garden.', 'Could I visit your lily pond?']) {
+    assert.equal(requestsMonetGarden(cue), true, cue);
+  }
+  for (const cue of ['莫奈，聊聊你的花园', '先别去你的花园', '聊聊睡莲', '莫奈说：“带我去你的花园看看。”', "Don’t take me to your garden", 'Monet, show me Water Lilies.']) {
+    assert.equal(requestsMonetGarden(cue), false, cue);
+  }
+});
+test('the Water Lilies cue matches player dialogue and respects requests to see the original', () => {
+  for (const cue of ['睡莲', '莫奈，我想看看睡莲。', '聊聊睡 莲', 'Water Lilies', 'Monet, I’d like to see the water lilies.']) {
+    assert.equal(mentionsMonetLilies(cue), true, cue);
+  }
+  for (const cue of ['先别看睡莲', '我想看《睡莲》的原画', '她说「睡莲」', 'Please show the Water Lilies painting.', 'Don’t show me Water Lilies.']) {
+    assert.equal(mentionsMonetLilies(cue), false, cue);
   }
 });
 test('anyone can speak at the table without first selecting an artist',()=>{

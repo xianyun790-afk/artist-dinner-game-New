@@ -22,6 +22,13 @@ export function cafeReflection(lighting: CafeLighting, lang: Language) {
   };
 }
 
+export function monetGardenReflection(lang: Language) {
+  return {
+    text: lang === 'zh' ? '你看见了吗？水一动，那棵老树就有了第二个模样。'
+      : 'Did you see? As soon as the water moved, that old tree took on a second shape.',
+  };
+}
+
 export function okeeffeWorldLine(lang: Language) {
   return recordedDialogue('georgia', lang === 'en' ? 'shall we take a walk' : '要不要出去走走', lang);
 }

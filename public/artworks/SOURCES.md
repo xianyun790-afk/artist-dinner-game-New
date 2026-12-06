@@ -34,3 +34,12 @@
 - SHA-256：`fa27f5bd28790b35cdd4e4ca044562c4e391bc64dd7c3165dcf8ac056adb75e2`。
 
 本图为 1906 年芝加哥艺术博物馆藏《睡莲》1933.1157，不是《睡莲池／日本桥》；不是整个《睡莲》系列的唯一版本。sips 解码及视觉核验通过，可见无桥的水面、睡莲与倒影。
+
+## 吉维尼睡莲池
+
+- 场景结合原创的池岸地形和植被布局，在 Blender 中搭建并导出为 `models/monet-garden/giverny.glb`。
+- 睡莲和带鸢尾的石岸由 Tripo 生成。任务分别为 `a2afa9a7-15d6-41c0-bfef-c711ce7d7d51` 和 `5dbe98c8-5da8-4982-94f4-28e3142f0134`。垂柳试作的任务为 `23b6639c-c395-4291-beb9-a6bee08eb51d`。
+- 岸边老树取自 Poly Haven 的 Island Tree 03，采用 CC0 1.0。减少了叶片和细枝网格数量，并重新配色。[原作者发布页](https://polyhaven.com/a/island_tree_03)
+- 林地扭枝树使用 Quaternius 的两款 Twisted Tree，采用 CC0 1.0。叶片调整为苔绿、青灰和灰紫。[扭枝树一](https://poly.pizza/m/9aWlx82xUf) · [扭枝树二](https://poly.pizza/m/7PDBpElkQr)
+- 草丛和开花灌木取自 Quaternius 的 Ultimate Stylized Nature Pack，使用 `Grass_Large_Extruded` 和 `Bush_Large_Flowers`，采用 CC0 1.0。[原作者发布页](https://quaternius.com/packs/ultimatestylizednature.html)
+- 天光、积雾、池水倒影、涟漪和萤火虫由 Three.js 实时渲染。`monet-garden/preview.webp` 是加载时显示的场景预览。
