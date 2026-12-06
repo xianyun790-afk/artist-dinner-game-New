@@ -1,6 +1,7 @@
 import conversations from './standingDialogue.json' with { type: 'json' };
 import scripts from './standingEnglish.json' with { type: 'json' };
 import { englishAddress, language, type Language } from './standingLanguage.ts';
+import { paintingNarration } from './paintingNarration.ts';
 import type { CafeLighting } from '../cafe/CafeApp.tsx';
 
 const cafeReflections = {
@@ -23,10 +24,8 @@ export function cafeReflection(lighting: CafeLighting, lang: Language) {
 }
 
 export function monetGardenReflection(lang: Language) {
-  return {
-    text: lang === 'zh' ? '你看见了吗？水一动，那棵老树就有了第二个模样。'
-      : 'Did you see? As soon as the water moved, that old tree took on a second shape.',
-  };
+  const clips = lang === 'zh' ? paintingNarration : scripts.paintings;
+  return clips['water-lilies']?.[0];
 }
 
 export function okeeffeWorldLine(lang: Language) {
